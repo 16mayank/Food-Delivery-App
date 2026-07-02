@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>flashBite - AI Powered Delivery</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <header class="navbar">
+    <div class="navbar-content">
+            <a href="#" class="logo">flashBite</a>
+            
+            <div class="search-bar">
+                <i data-lucide="search" style="width: 18px; height: 18px; color: #aaa;"></i>
+                <input type="text" placeholder="Search for food or restaurant...">
+            </div>
+
+            <div class="nav-links">
+                <a href="#" class="nav-link">Offers</a>
+                <a href="#" class="nav-link">Help</a>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <button onclick="openLocationModal()" style="
+                    background: var(--glass-bg); 
+                    border: 1px solid var(--glass-border); 
+                    color: var(--text-light); 
+                    padding: 8px 15px; 
+                    border-radius: 8px; 
+                    cursor: pointer;
+                    display: flex; align-items: center; gap: 8px;
+                ">
+                    <i data-lucide="map-pin" style="width: 18px; height: 18px; color: var(--primary-color);"></i>
+                    <span id="current-address-display">Set Delivery Location</span>
+                </button>
+
+                <div class="login-signup-group" id="auth-buttons">
+                    <button class="nav-action-button" onclick="openAuth('login')" style="border: 1px solid var(--glass-border); padding: 8px 15px; border-radius: 8px; background: var(--glass-bg);">Login</button>
+                    <button class="primary-button" onclick="openAuth('signup')" style="padding: 8px 15px; font-size: 1em;">Sign Up</button>
+                </div>
+
+                <div id="user-profile" style="display: none; align-items: center; gap: 10px; cursor: pointer;">
+                    <div style="width: 40px; height: 40px; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">
+                        ZR
+                    </div>
+                    <span style="font-weight: 600;">flashBite User</span>
+                </div>
+
+                <button class="cart-button" onclick="toggleCart()">
+                    <i data-lucide="shopping-bag" style="width: 24px; height: 24px; color: white;"></i>
+                    <span id="cart-count" class="cart-count">0</span>
+                </button>
+
+                <button class="menu-button" onclick="alert('Mobile Menu functionality to be implemented')">
+                    <i data-lucide="menu" style="width: 24px; height: 24px;"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-text" style="flex: 1;">
+            <h1>
+                Craving? <br>
+                <span>We handle the rest.</span>
+            </h1>
+            <p style="color: #aaa; max-width: 400px; margin-bottom: 30px;">
+               Get fresh, hot food in 10 minutes! Our AI-powered system connects you with riders stationed near your home and local restaurants for hyper-local, lightning-fast delivery at your doorstep.
+            </p>
+            <button class="primary-button" style="padding: 15px 30px; font-size: 1em;">
+                Order Now
+            </button>
+        </div>
+        <div class="hero-image" style="flex: 1;">
+            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80" alt="Hero Food">
+        </div>
+    </section>
+
+    <section>
+        <h2 style="max-width: 1200px; margin: 40px auto 20px; padding: 0 20px; font-size: 2em; font-weight: 700;">Popular Restaurants</h2>
+        <div class="restaurant-grid" id="restaurant-grid"></div>
+    </section>
+    
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h2 style="margin: 0;">Your Order</h2>
+            <button onclick="toggleCart()" style="background: none; border: none; color: var(--text-light); cursor: pointer;">
+                <i data-lucide="x" style="width: 24px; height: 24px;"></i>
+            </button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <p style="text-align: center; color: #888; margin-top: 50px;">Your cart is empty.</p>
+        </div>
+        <div class="cart-summary">
+            <div><span style="color: #aaa;">Subtotal:</span> <span id="subtotal">₹0.00</span></div>
+            <div><span style="color: #aaa;">Delivery Fee:</span> <span id="delivery-fee">₹49.00</span></div>
+            <div style="font-size: 1.2em; font-weight: bold; border-top: 1px solid #333; padding-top: 10px;">
+                <span>Total:</span> <span id="total">₹49.00</span>
+            </div>
+            <button class="checkout-button" onclick="initiateCheckout()">Checkout</button>
+        </div>
+    </div>
+    <div class="cart-overlay" onclick="toggleCart()"></div>
+
+    <div id="locationModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 2000; display: none; justify-content: center; align-items: center;">
+        <div class="location-modal-form">
+            <h2 style="margin-top: 0;">Set Delivery Location</h2>
+            <button onclick="document.getElementById('locationModal').style.display='none'" class="close-modal-btn"><i data-lucide="x" style="width: 18px; height: 18px; color: #fff;"></i></button>
+            <label>Name (Optional)</label><input type="text" id="name" placeholder="Home, Office">
+            <label>Latitude</label><input type="text" id="lat" readonly>
+            <label>Longitude</label><input type="text" id="lng" readonly>
+            <label>City</label><input type="text" id="city" readonly>
+            <label>State</label><input type="text" id="state" readonly>
+            <label>Pincode</label><input type="text" id="pincode" readonly>
+            <label>Country</label><input type="text" id="country" readonly>
+            <button id="detectBtn">Detect My Location</button>
+            <div id="errorBlock" class="error" style="display:none"></div>
+            <button id="confirmLocationBtn" onclick="document.getElementById('locationModal').style.display='none'" style="margin-top: 20px;">Confirm Location</button>
+        </div>
+    </div>
+
+    <div id="paymentModal">
+        <div class="payment-container">
+            <div class="payment-sidebar">
+                <div class="payment-method-tab active" onclick="switchPaymentTab('upi', event)">UPI</div>
+                <div class="payment-method-tab" onclick="switchPaymentTab('card', event)">Credit/Debit</div>
+                <div class="payment-method-tab" onclick="switchPaymentTab('netbanking', event)">Netbanking</div>
+                <div class="payment-method-tab" onclick="switchPaymentTab('cod', event)">COD</div>
+            </div>
+            <div class="payment-content">
+                <button onclick="closePaymentModal()" style="position: absolute; top: 15px; right: 15px; background:none; border:none; color:white; cursor:pointer;"><i data-lucide="x"></i></button>
+                
+                <div id="pay-upi" class="payment-section active">
+                    <div class="payment-header">UPI Payment</div>
+                    <div class="upi-apps">
+                        <div class="upi-app selected" onclick="selectUpiApp(this)">
+                            <img src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/google-pay-icon.png" class="upi-logo-img" alt="GPay">
+                            <span style="font-size: 0.7em; font-weight: bold;">GPay</span>
+                        </div>
+                        <div class="upi-app" onclick="selectUpiApp(this)">
+                             <img src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/paytm-icon.png" class="upi-logo-img" alt="Paytm">
+                            <span style="font-size: 0.7em; font-weight: bold;">Paytm</span>
+                        </div>
+                        <div class="upi-app" onclick="selectUpiApp(this)">
+                             <img src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/phonepe-icon.png" class="upi-logo-img" alt="PhonePe">
+                            <span style="font-size: 0.7em; font-weight: bold;">PhonePe</span>
+                        </div>
+                    </div>
+                    <div class="pay-form-group"><label>Enter UPI ID</label><input type="text" placeholder="mobile-number@upi"></div>
+                    <button class="pay-btn" onclick="processPayment('UPI')">Pay Now</button>
+                </div>
+
+                <div id="pay-card" class="payment-section">
+                    <div class="payment-header">Debit / Credit Card</div>
+                    <div class="pay-form-group"><label>Card Number</label><input type="text" placeholder="0000 0000 0000 0000"></div>
+                    <div style="display: flex; gap: 15px;"><div class="pay-form-group" style="flex:1"><label>Expiry</label><input type="text" placeholder="MM/YY"></div><div class="pay-form-group" style="flex:1"><label>CVV</label><input type="password" placeholder="123"></div></div>
+                    <button class="pay-btn" onclick="processPayment('Card')">Pay Now</button>
+                </div>
+
+                <div id="pay-netbanking" class="payment-section">
+                    <div class="payment-header">Netbanking</div>
+                    <div class="pay-form-group"><label>Select Bank</label><select><option>SBI</option><option>HDFC</option><option>ICICI</option></select></div>
+                    <button class="pay-btn" onclick="processPayment('Netbanking')">Proceed Securely</button>
+                </div>
+
+                <div id="pay-cod" class="payment-section">
+                    <div class="payment-header">Cash on Delivery</div>
+                    <p style="color: #ccc;">Pay cash to the delivery partner upon arrival.</p>
+                    <button class="pay-btn" onclick="processPayment('COD')">Place Order</button>
+                </div>
+
+                <div class="pg-branding">
+                    <i data-lucide="shield-check" style="width: 16px;"></i>
+                    Secured by <span>Razorpay</span>
+                </div>
+
+
+            </div>
+
+            
+        </div>
+
+        
+    </div>
+
+    <div id="successOverlay">
+        <div class="success-circle">
+            <i data-lucide="check" style="width: 60px; height: 60px; color: white;"></i>
+        </div>
+        <h1 style="font-size: 2.5em; margin-bottom: 10px;">Order Placed!</h1>
+        <p style="color: #aaa; font-size: 1.1em;">Your meal from <span id="success-res-name" style="color: white; font-weight: bold;"></span> is being prepared.</p>
+        <div style="color: #666; font-family: monospace; margin-top: 15px;">ORDER ID: #ZWG-998102</div>
+        
+        <div class="order-tracking-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 600;">Arriving in</span>
+                <span style="color: var(--primary-color); font-weight: bold; font-size: 1.2em;">25 mins</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill"></div></div>
+            <p style="font-size: 0.8em; color: #888; margin-top: 15px; text-align: left;">Delivery partner will be assigned shortly.</p>
+        </div>
+
+        <button class="primary-button" onclick="window.location.reload()" style="margin-top: 40px; padding: 15px 40px;">Track Order</button>
+    </div>
+
+    <div class="auth-overlay" id="auth-overlay" onclick="closeAuth()"></div>
+    <div class="auth-sidebar" id="auth-sidebar">
+        <div class="auth-content">
+            <button class="auth-close" onclick="closeAuth()"><i data-lucide="x"></i></button>
+            
+            <div class="auth-header-row">
+                <div class="auth-title">
+                    <h2 id="auth-heading">Login</h2>
+                    <p>or <span id="auth-switch" onclick="toggleAuthMode()">create an account</span></p>
+                </div>
+                <img src="https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto/Image-login_btpq7r" class="auth-img" alt="Login Art">
+            </div>
+            
+            <div id="auth-view-phone">
+                <div class="auth-input-group">
+                    <input type="text" id="phoneInput" placeholder="Phone number" value="+91 ">
+                </div>
+                <button class="continue-btn" onclick="sendOtp()">CONTINUE</button>
+                <div class="terms-text">By clicking on Login, I accept the <a href="#">Terms & Conditions</a> & <a href="#">Privacy Policy</a></div>
+            </div>
+
+            <div id="auth-view-otp" style="display: none;">
+                <div class="auth-input-group">
+                    <input type="text" id="otpInput" placeholder="Enter OTP" maxlength="6">
+                </div>
+                <button class="continue-btn" onclick="verifyOtp()">VERIFY & PROCEED</button>
+                <div class="terms-text">OTP sent to your number. <a href="#" onclick="sendOtp()">Resend?</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ai-fab" onclick="toggleAI()">
+        <i data-lucide="bot" style="color: white; width: 32px; height: 32px;"></i>
+    </div>
+
+    <div class="ai-chat-window" id="aiWindow">
+        <div class="ai-header">
+            <div class="ai-title"><i data-lucide="sparkles" style="width: 18px; color: #a78bfa;"></i> <span>FlashBot AI</span></div>
+            <button onclick="toggleAI()" style="background:none; border:none; color:#aaa; cursor:pointer;"><i data-lucide="x"></i></button>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="message bot-msg">
+                Hello! I'm your AI Food Assistant. 🤖<br>Tell me what you're craving, or ask for a recommendation!
+            </div>
+            <div class="chat-options">
+                <button class="chat-option-btn" onclick="sendQuickMsg('I am hungry')">I'm Hungry 😋</button>
+                <button class="chat-option-btn" onclick="sendQuickMsg('Spicy Food')">Something Spicy 🌶️</button>
+                <button class="chat-option-btn" onclick="sendQuickMsg('Sweet Dish')">Sweet Cravings 🍩</button>
+                <button class="chat-option-btn" onclick="sendQuickMsg('Surprise Me')">Surprise Me 🎉</button>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="aiInput" class="chat-input" placeholder="Type a message..." onkeypress="handleEnter(event)">
+            <button class="chat-send" onclick="sendUserMsg()"><i data-lucide="send" style="color:white; width: 18px;"></i></button>
+        </div>
+    </div>
+
+     <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <a href="#" class="footer-logo">flashBite</a>
+                <p style="color: #666; font-size: 0.9em;">© 2025 flashBite Technologies Pvt. Ltd</p>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Team</a></li>
+                    <li><a href="#">flashBite One</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <ul>
+                    <li><a href="#">Help & Support</a></li>
+                    <li><a href="#">Partner with us</a></li>
+                    <li><a href="#">Ride with us</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Terms & Conditions</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>Available in: Mumbai, Delhi, Bangalore, Prayagraj,Dhanbad, Pune & more</div>
+            <div style="display: flex; gap: 20px;">
+                <i data-lucide="instagram" style="width: 20px; cursor: pointer;"></i>
+                <i data-lucide="facebook" style="width: 20px; cursor: pointer;"></i>
+                <i data-lucide="twitter" style="width: 20px; cursor: pointer;"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>new
+</html>
